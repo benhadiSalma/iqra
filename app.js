@@ -171,6 +171,10 @@ async function wikiHasard(n){
  const L=()=>String.fromCharCode(65+Math.random()*26|0),liste=c=>appel(WP+`list=categorymembers&cmnamespace=0&cmtype=page&cmlimit=200&cmsort=sortkey&cmtitle=${encodeURIComponent('Catégorie:'+c)}&cmstartsortkeyprefix=${L()+L()}`);
  const ls=await Promise.all(['Article de qualité','Bon article'].map(liste));
  const ids=ls.flatMap(l=>pioche((l.query?.categorymembers||[]).filter(p=>!connu('w'+p.pageid)),n/2|0)).map(p=>p.pageid);
+ /* les meilleurs articles sont presque tous lus : on élargit aux articles assez longs, tirés au hasard dans des thèmes choisis */
+ if(ids.length<8){const q='articletopic:history|space|biology|physics|earth-and-environment|philosophy-and-religion|literature|technology';
+  const g=await appel(WP+`list=search&srnamespace=0&srsort=random&srlimit=500&srprop=size&srsearch=${encodeURIComponent(q)}`);
+  ids.push(...pioche((g.query?.search||[]).filter(p=>p.size>10000&&!/^(Liste|\(?\d)/.test(p.title)&&!connu('w'+p.pageid)),n-ids.length).map(p=>p.pageid))}
  if(!ids.length)return[];
  const d=await appel(WP+`prop=extracts|description|info&inprop=url&exintro=1&explaintext=1&exsentences=4&exlimit=max&pageids=${[...new Set(ids)].slice(0,20).join('|')}`);
  return(d.query?.pages||[]).filter(bonWiki).map(depuisWiki)}
