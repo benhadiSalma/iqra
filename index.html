@@ -37,7 +37,7 @@ nav a{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px;bo
 nav a:hover{background:var(--up)}nav a[aria-current=page]{color:var(--ink);font-weight:600}nav a[aria-current=page] svg{color:var(--ac)}
 main{border-inline:1px solid var(--line);min-height:100vh}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-@media(max-width:1080px){#app{grid-template-columns:220px minmax(0,600px)}aside{display:none}}
+@media(max-width:1080px){#app{grid-template-columns:220px minmax(0,600px)}#app>aside{display:none}}
 @media(max-width:800px){#app{grid-template-columns:72px minmax(0,1fr)}nav{padding:16px 8px;align-items:center}nav span{display:none}nav a{width:48px;padding:0;justify-content:center}nav .logo{padding:4px 0 14px}main{border-right:0}}
 @media(max-width:560px){#app{display:block}main{border:0;padding-bottom:84px}nav{position:fixed;inset:auto 0 0;z-index:9;height:auto;flex-direction:row;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}nav .logo{display:none}}
 </style>
