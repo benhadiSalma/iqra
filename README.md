@@ -27,9 +27,18 @@ Pour ajouter une carte, écrire une ligne à la fin du bloc voulu : `categorie|t
 
 Le carnet et les réglages restent dans le navigateur (`localStorage`). Il n'y a ni compte ni serveur.
 
-« Creuser avec Claude » et « Avoir de nouvelles cartes » ouvrent claude.ai avec une demande déjà écrite, dans le compte de la personne. Pour les cartes, elle recolle ensuite la réponse dans Iqra. Ne jamais mettre de clé API dans ce dépôt : tout le monde pourrait la lire.
+« Claude » et « Demander à Claude » ouvrent claude.ai avec une demande déjà écrite, dans le compte de la personne. Pour les cartes, elle recolle ensuite la réponse dans Iqra. Ne jamais mettre de clé API dans ce dépôt : tout le monde pourrait la lire.
 
-Après une modification d'un fichier `.js`, augmenter le `?v=3` dans `index.html` pour que les navigateurs prennent la nouvelle version.
+Après une modification d'un fichier `.js`, augmenter le `?v=4` dans `index.html` pour que les navigateurs prennent la nouvelle version.
+
+## Un fil qui se renouvelle
+
+Quand le stock baisse, l'appli va chercher des cartes, sans clé ni compte :
+
+- [Wikipédia en français](https://fr.wikipedia.org) : introductions des « articles de qualité » et « bons articles », licence CC BY-SA 4.0, avec lien vers l'article.
+- [HadeethEnc.com](https://hadeethenc.com/fr) : hadiths traduits et expliqués, affichés sans modification, avec leur degré d'authenticité. La catégorie jurisprudence n'est pas utilisée.
+
+Sans connexion, le fil fonctionne avec les cartes du dépôt.
 
 ## Sources
 

@@ -94,8 +94,9 @@ main{border-inline:1px solid var(--line);min-height:100vh}
   <div id="decouvre">
     <h2>Sujets</h2><div class="puces" id="sujets"></div>
     <div id="genBloc" hidden><h2>Un sujet qui n'est pas là ?</h2><p class="sub" style="margin-bottom:12px">Claude écrit 8 cartes dessus et les ajoute à ton fil. Compte sur ton forfait Claude.</p><form class="ligne" id="genForm"><input class="champ" id="genQ" maxlength="120" placeholder="Les samouraïs, la mémoire, l'Andalousie…" aria-label="Sujet"><button class="btn" id="genB">Écrire les cartes</button></form></div>
-    <div id="relBloc" hidden><h2>Avoir de nouvelles cartes</h2><p class="sub" style="margin-bottom:12px">Avec ton propre compte Claude, même gratuit. Il s'ouvre avec la demande déjà écrite, et tu ramènes sa réponse ici.</p>
-      <div class="ligne"><input class="champ" id="relQ" maxlength="120" placeholder="Un sujet, ou rien pour une surprise" aria-label="Sujet des nouvelles cartes"><a class="btn" id="relLien" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Demander à Claude</a></div>
+    <div id="relBloc" hidden><h2>Avoir des cartes sur un sujet</h2><p class="sub" style="margin-bottom:12px">Dix cartes tirées de Wikipédia, tout de suite dans ton fil.</p>
+      <form class="ligne" id="wikForm"><input class="champ" id="relQ" maxlength="120" placeholder="Les samouraïs, l'Andalousie, les volcans…" aria-label="Sujet des nouvelles cartes"><button class="btn" id="wikB">Trouver des cartes</button></form>
+      <p class="sub" style="margin-top:6px">Tu préfères des cartes écrites par une IA ? <a class="lien" id="relLien" href="https://claude.ai/new" target="_blank" rel="noopener">Demander à Claude</a></p>
       <form id="relForm"><div id="relSuite" hidden style="margin-top:14px"><textarea class="champ" id="relR" rows="4" placeholder="Copie toute la réponse de Claude et colle-la ici" aria-label="Réponse de Claude"></textarea><p id="relErr" role="alert" hidden style="margin-top:8px;font-size:15px">Je ne trouve pas de cartes dans ce texte. Copie la réponse en entier, du premier crochet [ au dernier ].</p><div class="ligne" style="justify-content:flex-end;margin-top:8px"><button class="btn">Ajouter au fil</button></div></div></form></div>
     <h2>Lire le Coran</h2><p class="sub">Les 114 sourates en arabe et en français.</p><div class="sou" id="sourates"></div>
   </div>
@@ -128,6 +129,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ac);background:none}
   <h2>Ce que tu veux voir</h2><p class="sub">Tout à gauche : jamais. Tout à droite : très souvent.</p><div class="mix" id="pMix"></div>
   <div class="bas"><div class="ligne"><button class="btn b" data-a="raz">Remettre le style de départ</button><button class="btn b" data-a="revoir">Oublier ce que j'ai déjà lu</button></div>
   <p class="sub">Arabe : texte Tanzil. Les traductions françaises des versets et des hadiths sont des rendus du sens écrits par Claude, comparés aux recueils. Pour étudier ou citer, ouvre le lien de source sous chaque carte. Les cartes de fiqh présentent des avis connus et ne remplacent pas un savant.</p>
+  <p class="sub">Le fil se renouvelle avec les articles de Wikipédia signalés comme les meilleurs (textes sous licence CC BY-SA 4.0, extraits) et avec les hadiths traduits et expliqués de HadeethEnc.com. Le lien sous chaque carte mène à l'original.</p>
   <p class="sub">La liste des 99 noms suit l'énumération la plus répandue, dont la chaîne de transmission est discutée par les savants.</p>
 </div>
 </div></section>
@@ -143,9 +145,9 @@ aside div{background:var(--up);border-radius:var(--r);padding:16px 18px}aside h2
 <aside id="cote"></aside>
 </div>
 <div id="toast" role="status" hidden></div>
-<script src="contenu.js?v=3"></script>
-<script src="contenu2.js?v=3"></script>
-<script src="versets-ar.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="contenu.js?v=4"></script>
+<script src="contenu2.js?v=4"></script>
+<script src="versets-ar.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -28,6 +28,7 @@ const CATS={
  psy:['Psychologie','monde','M9 21v-4H7a2 2 0 0 1-2-2v-2l-2-1 2-3a7 7 0 1 1 11 6v6'],
  insolite:['Insolite','monde','M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.500 2.500M15.500 15.500L18 18M18 6l-2.500 2.500M8.500 15.500L6 18'],
  quiz:['Quiz','quiz','M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.500v.1'],
+ wiki:['Wikipédia','monde','M3 6h4M10 6h4M17 6h4M5 6l4.500 12L14.500 6M12 6l3.500 12L19.500 6'],
  note:['Note','','M5 19l1-4L16 5l3 3L9 18z']};
 const ico=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const ETOILE='<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 1l6.300 5.800 8.500-.6-.6 8.500L43 22l-6.800 6.300.6 8.500-8.500-.6L22 43l-6.300-6.800-8.500.6.600-8.500L1 22l6.800-6.300-.6-8.500 8.500.6z"/></svg>';
@@ -112,15 +113,17 @@ function carte(c,opt={}){
  if(c.cat==='quiz'){const r=graine(c.id+jourN()),rep=mele([c.ok,...(c.faux||mele(c.pool,r).slice(0,3))],r);
   corps=`<h3>${esc(c.t)}</h3><div class="rep">${rep.map(x=>`<button data-a="rep" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="tx" hidden>${esc(c.x)}</p>`}
  else corps=(c.nom?`<div class="ar nom" lang="ar">${esc(c.nom)}</div>`:'')+(c.ar?`<div class="ar${long?' court':''}" lang="ar">${esc(c.ar)}</div>${long?'<button class="lien" data-a="long">Voir tout le verset en arabe</button>':''}`:'')+(c.t?`<h3>${esc(c.t)}</h3>`:'')+`<p class="tx">${esc(c.x)}</p>`;
- const g=garde(c.id),info=[c.ref,c.who&&'rapporté par '+c.who,c.ia&&(relais?'écrit par une IA, à vérifier':'écrit par Claude, à vérifier'),c.date].filter(Boolean).join(' · ');
+ const g=garde(c.id),info=[c.ref,c.grade,c.who&&'rapporté par '+c.who,c.ia&&(relais?'écrit par une IA, à vérifier':'écrit par Claude, à vérifier'),c.date].filter(Boolean).join(' · ');
  const b=[];
  if(c.cat==='note')b.push(`<button data-a="delnote">${IC.del}Supprimer</button>`);
  else b.push(`<button data-a="save" class="${g?'on':''}" aria-pressed="${g}">${IC.save}<span>${g?'Gardé':'Garder'}</span></button>`);
  b.push(`<button data-a="copy">${IC.copy}Copier</button>`);
- if(c.url)b.push(`<a href="${esc(c.url)}" target="_blank" rel="noopener">${IC.src}Source</a>`);
+ if(c.url)b.push(`<a href="${esc(c.url)}" target="_blank" rel="noopener">${IC.src}${c.cat==='wiki'?'Article':'Source'}</a>`);
+ if(c.expl)b.push(`<button data-a="expl">${IC.plus}Explication</button>`);
+ if(relais&&!['coran','hadith','noms','sourates','quiz','note'].includes(c.cat))b.push(`<button data-a="savoir">${IC.plus}En savoir plus</button>`);
  if(c.s)b.push(`<button data-a="sourate" data-v="${c.s}" data-w="${c.v||''}">${IC.read}Lire</button>`);
  if(sample&&!['coran','hadith','noms','sourates','quiz','note'].includes(c.cat))b.push(`<button data-a="creuse">${IC.plus}Creuser</button>`);
- if(relais&&!['coran','hadith','noms','sourates','quiz','note'].includes(c.cat))b.push(`<a data-a="creuseLien" href="${esc(lienClaude(question(c)))}" target="_blank" rel="noopener">${IC.plus}Creuser avec Claude</a>`);
+ if(relais&&!['coran','hadith','noms','sourates','quiz','note','wiki'].includes(c.cat))b.push(`<a data-a="creuseLien" href="${esc(lienClaude(question(c)))}" target="_blank" rel="noopener">${IC.src}Claude</a>`);
  if(c.cat!=='note'&&!opt.fixe)b.push(`<button data-a="hide" aria-label="Ne plus voir" title="Ne plus voir">${IC.hide}</button>`);
  return `<article class="post" data-id="${esc(c.id)}"><div class="av">${ETOILE}${ico(CATS[c.cat][2])}</div><div><div class="hd"><b>${CATS[c.cat][0]}</b><span class="sub">${esc(info)}</span></div>${corps}<div class="acts">${b.join('')}</div></div></article>`}
 
@@ -141,13 +144,64 @@ function suivante(){
  const w=ks.map(k=>({coran:2.2,hadith:2,quiz:.9}[k]||1.2)*(p.mix[k]??2)*Math.sqrt(neuf[k].length)+.001);
  let x=r()*w.reduce((a,b)=>a+b,0),i=0;while((x-=w[i])>0&&i<ks.length-1)i++;
  file.avant=ks[i];return{c:neuf[ks[i]].pop()}}
+const reste=()=>Object.values(file.neuf).reduce((n,l)=>n+l.length,0);
 function verse(){
- if(fini)return;let h='';
+ if(fini)return;
+ if(webOk()&&reste()<14){if(!charge)recharge().then(()=>{if(vueNow==='fil')verse()});return}
+ let h='';
  for(let i=0;i<12;i++){const s=suivante();if(!s){fini=true;break}
   if(s.vieux&&!file.dit){file.dit=1;h+=`<div class="sep"><p>Tu as vu toutes les cartes neuves de ce fil. La suite reprend les plus anciennes.</p>${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':relais?'<button class="btn" data-a="plusCartes">Avoir de nouvelles cartes</button>':''}</div>`}
   h+=carte(s.c);nb++;
   if(prefs().pause==='oui'&&nb%40===0)h+=`<div class="sep"><p>40 cartes de plus dans la tête. Un verre d'eau, et tu reprends ?</p></div>`}
- $('#fil').insertAdjacentHTML('beforeend',h);$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});finDeFil();autoSuite()}
+ $('#fil').insertAdjacentHTML('beforeend',h);$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});finDeFil();autoSuite();
+ if(webOk()&&!charge&&((file.neuf.wiki?.length||0)<8||(file.neuf.hadith?.length||0)<12))recharge()}
+/* ---------- Cartes venues du web : le fil ne s'arrête pas ----------
+   Wikipédia (articles « de qualité » et « bons articles », CC BY-SA) et HadeethEnc.com (hadiths traduits et expliqués, affichés sans modification). */
+const relais=!window.claude?.use;
+let charge=false,echecs=0,pauseWeb=0;
+const veut=c=>(onglet==='tout'?(prefs().mix[c]??2)>0:CATS[c][1]===onglet);
+const webOk=()=>relais&&navigator.onLine!==false&&Date.now()>pauseWeb&&(veut('wiki')||veut('hadith'));
+const WP='https://fr.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&';
+const EVITE=/porno|érotiq|sexuel|tueur en série|tueuse en série/i;
+const connu=id=>parId.has(id)||vus()[id]||prefs().cache.includes(id);
+const pioche=(l,n)=>mele(l,Math.random).slice(0,n);
+const depuisWiki=p=>({id:'w'+p.pageid,cat:'wiki',t:p.title,x:(p.extract||'').trim(),ref:p.description||'',url:/^https:\/\/fr\.wikipedia\.org\//.test(p.fullurl)?p.fullurl:'',web:1,pid:p.pageid});
+const bonWiki=p=>p&&!p.missing&&(p.extract||'').length>90&&!EVITE.test(p.extract+' '+(p.description||''));
+async function wikiHasard(n){
+ const L=()=>String.fromCharCode(65+Math.random()*26|0),liste=c=>appel(WP+`list=categorymembers&cmnamespace=0&cmtype=page&cmlimit=200&cmsort=sortkey&cmtitle=${encodeURIComponent('Catégorie:'+c)}&cmstartsortkeyprefix=${L()+L()}`);
+ const ls=await Promise.all(['Article de qualité','Bon article'].map(liste));
+ const ids=ls.flatMap(l=>pioche((l.query?.categorymembers||[]).filter(p=>!connu('w'+p.pageid)),n/2|0)).map(p=>p.pageid);
+ if(!ids.length)return[];
+ const d=await appel(WP+`prop=extracts|description|info&inprop=url&exintro=1&explaintext=1&exsentences=4&exlimit=max&pageids=${[...new Set(ids)].slice(0,20).join('|')}`);
+ return(d.query?.pages||[]).filter(bonWiki).map(depuisWiki)}
+async function wikiCherche(q,n,phrases=4){
+ const d=await appel(WP+`generator=search&gsrnamespace=0&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q)}&prop=extracts|description|info&inprop=url&exintro=1&explaintext=1&exsentences=${phrases}&exlimit=max`);
+ return(d.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(bonWiki).map(depuisWiki)}
+async function hadithsWeb(n){
+ const H='https://hadeethenc.com/api/v1/hadeeths/',C={1:55,3:364,5:527,7:179},k=pioche([1,3,5,5,5,7],1)[0];
+ const l=await appel(H+`list/?language=fr&category_id=${k}&page=${1+(Math.random()*Math.ceil(C[k]/20)|0)}&per_page=20`);
+ const ids=pioche((l.data||[]).filter(x=>!connu('e'+x.id)),n).map(x=>x.id);
+ const r=await Promise.allSettled(ids.map(i=>appel(H+`one/?language=fr&id=${i}`)));
+ return r.map(x=>x.value).filter(h=>h&&h.hadeeth&&/authentique|bon/i.test(h.grade||'')).map(h=>({id:'e'+h.id,cat:'hadith',x:h.hadeeth,ref:h.attribution||'',grade:h.grade,expl:[h.explanation,...(h.hints||[]).map(z=>'• '+z.trim())].filter(Boolean).join('\n\n'),url:'https://hadeethenc.com/fr/browse/hadith/'+h.id,web:1}))}
+async function recharge(){
+ if(charge)return;charge=true;const o=onglet,j=[];finDeFil();
+ if(veut('wiki'))j.push(wikiHasard(20));if(veut('hadith'))j.push(hadithsWeb(6));
+ const l=(await Promise.allSettled(j)).flatMap(x=>x.value||[]);
+ for(const c of l){if(parId.has(c.id))continue;ajoute(c);if(file&&onglet===o)(file.neuf[c.cat]??=[]).unshift(c)}
+ if(l.length){echecs=0;if(file&&onglet===o)fini=false}else if(++echecs>1){pauseWeb=Date.now()+60000;echecs=0}
+ charge=false;finDeFil()}
+addEventListener('online',()=>{pauseWeb=0});
+function ouvrePlus(post,b){const a=post.querySelector('.plus');if(a){a.remove();return null}const d=document.createElement('div');d.className='plus';b.closest('.acts').before(d);return d}
+async function savoir(c,post,b){
+ const d=ouvrePlus(post,b);if(!d)return;d.textContent='Recherche…';
+ try{
+  if(c.pid){const r=await appel(WP+`prop=extracts&exintro=1&explaintext=1&pageids=${c.pid}`);d.textContent=(r.query.pages[0].extract||'').trim().replace(/\n+/g,'\n\n');return}
+  const nom=(c.x.match(/(?<=[a-zéèà,;:] )(?:[A-ZÉÈÎ][\p{L}'’-]+)(?: (?:(?:al|ibn|de|du|la|von) ?-?)?[A-ZÉÈÎ][\p{L}'’-]+)*/u)||[])[0];
+  const l=[],vu=new Set();for(const q of[c.t.replace(/[«»?!]/g,' '),nom])if(q&&l.length<3)for(const x of await wikiCherche(q,3,2))if(!vu.has(x.id)&&l.length<3){vu.add(x.id);l.push(x)}
+  d.textContent=l.length?'Sur Wikipédia, autour de ce sujet :':'Rien trouvé sur Wikipédia. Essaie avec Claude.';
+  for(const x of l){const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.t;const p=document.createElement('div');p.textContent=x.x;d.append(a,p)}
+ }catch{d.textContent="Wikipédia ne répond pas. Vérifie ta connexion et réessaie."}}
+
 /* suite automatique : quand il reste moins de 40 cartes neuves (hors quiz), Claude en écrit 10, dans la limite du jour */
 const LOT=10;let autoStop=false;
 const catsAuto=()=>onglet==='islam'?['termes','islam','civ']:catsIA().filter(c=>onglet!=='tout'||(prefs().mix[c]??2)>0).filter(c=>onglet==='tout'||CATS[c][1]===onglet);
@@ -165,7 +219,7 @@ async function autoSuite(){
  }catch(e){autoStop=true}
  occupe=false;finDeFil();
  if(!autoStop&&vueNow==='fil'&&$('#bas').getBoundingClientRect().top<innerHeight+1200)verse()}
-function finDeFil(){$('#bas').innerHTML=fini&&occupe?'<span class="sub">Claude écrit la suite…</span>':fini?`<p>C'est tout pour ce fil.${sample&&autoMax()&&autoFait()+LOT>autoMax()?' Les cartes automatiques du jour sont déjà écrites, la suite arrive demain.':''}</p><div class="ligne" style="justify-content:center">${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':relais?'<button class="btn" data-a="plusCartes">Avoir de nouvelles cartes</button>':''}<button class="btn b" data-a="refait">Remonter et remélanger</button></div>`:'<span class="sub">Chargement de la suite…</span>'}
+function finDeFil(){$('#bas').innerHTML=fini&&occupe?'<span class="sub">Claude écrit la suite…</span>':charge&&!fini?'<span class="sub">Nouvelles cartes en route…</span>':fini?`<p>C'est tout pour ce fil.${sample&&autoMax()&&autoFait()+LOT>autoMax()?' Les cartes automatiques du jour sont déjà écrites, la suite arrive demain.':''}</p><div class="ligne" style="justify-content:center">${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':relais?'<button class="btn" data-a="plusCartes">Avoir de nouvelles cartes</button>':''}<button class="btn b" data-a="refait">Remonter et remélanger</button></div>`:'<span class="sub">Chargement de la suite…</span>'}
 function nouveauFil(){$('#fil').innerHTML='';nb=0;prepare();verse()}
 /* une carte est « lue » après une seconde à l'écran */
 const minut=new Map();let tVus;const lus={};
@@ -195,10 +249,10 @@ function cherche(){
  if(!q&&!sujet){R.hidden=true;return}
  const m=q.split(/\s+/).filter(Boolean),l=cartes.filter(c=>(q||c.cat===sujet)&&m.every(x=>c.n.includes(x)));
  if(q)l.sort((a,b)=>norm(b.t||'').includes(q)-norm(a.t||'').includes(q));
- R.hidden=false;R.innerHTML=l.length?`<p class="sub" style="padding:14px 18px">${l.length} carte${l.length>1?'s':''}${q?'':' : '+CATS[sujet][0]}</p>`+l.slice(0,montre).map(c=>carte(c,{fixe:1})).join('')+(l.length>montre?'<div class="sep"><button class="btn b" data-a="plusres">Voir plus</button></div>':''):`<div class="sep"><p>Rien sur « ${esc($('#q').value)} ».</p>${sample?`<button class="btn" data-a="gensujet">Demander 8 cartes à Claude</button>`:'<span class="sub">Essaie un mot plus général.</span>'}</div>`;
+ R.hidden=false;R.innerHTML=l.length?`<p class="sub" style="padding:14px 18px">${l.length} carte${l.length>1?'s':''}${q?'':' : '+CATS[sujet][0]}</p>`+l.slice(0,montre).map(c=>carte(c,{fixe:1})).join('')+(l.length>montre?'<div class="sep"><button class="btn b" data-a="plusres">Voir plus</button></div>':''):`<div class="sep"><p>Rien sur « ${esc($('#q').value)} ».</p>${sample?`<button class="btn" data-a="gensujet">Demander 8 cartes à Claude</button>`:'<button class="btn" data-a="wikiq">Chercher sur Wikipédia</button>'}</div>`;
  if(!q)$('#sujets').after(R);else $('#decouvre').after(R)}
 function explorer(){
- $('#sujets').innerHTML=Object.keys(CATS).filter(c=>c!=='note').map(c=>`<button data-a="sujet" data-v="${c}" aria-pressed="${c===sujet}">${ico(CATS[c][2])}${CATS[c][0]}</button>`).join('');
+ $('#sujets').innerHTML=Object.keys(CATS).filter(c=>c!=='note'&&c!=='wiki').map(c=>`<button data-a="sujet" data-v="${c}" aria-pressed="${c===sujet}">${ico(CATS[c][2])}${CATS[c][0]}</button>`).join('');
  $('#sourates').innerHTML=SOURATES.map(s=>`<button data-a="sourate" data-v="${s[0]}"><span class="sub">${s[0]}</span><span>${esc(s[2])}<small>${esc(s[3])}, ${s[5]} versets</small></span><span class="ar" lang="ar">${esc(s[1])}</span></button>`).join('')}
 
 /* ---------- Lecture d'une sourate ---------- */
@@ -219,7 +273,7 @@ async function sourate(n,v){
  const T=$('#sTexte');T.innerHTML='<p class="sub">Ouverture du texte…</p>';scrollTo(0,0);
  const quran=`<a class="lien" style="display:inline" href="https://quran.com/fr/${n}" target="_blank" rel="noopener">quran.com</a>`;
  const fr=hamidullah(n).catch(()=>null);
- try{coran??=await(await fetch('coran.json?v=3')).json()}catch{if(moi===lecture)T.innerHTML=`<p>Le texte n'a pas pu se charger. Lire sur ${quran}</p>`;return}
+ try{coran??=await(await fetch('coran.json?v=4')).json()}catch{if(moi===lecture)T.innerHTML=`<p>Le texte n'a pas pu se charger. Lire sur ${quran}</p>`;return}
  if(moi!==lecture)return;
  const st='font:400 calc(var(--fs) + 1px)/1.55 var(--lect);margin-top:6px';
  T.innerHTML='<p class="sub" id="sCred">Chargement de la traduction…</p>'+coran.filter(x=>x[0]===n).map(x=>`<div id="a${x[1]}" style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="ar" lang="ar" style="font-size:calc(var(--fs) + 12px)">${esc(x[2])} <span style="color:var(--ac);font-size:.7em">﴿${x[1].toLocaleString('ar-EG')}﴾</span></div><p class="fr" style="${st}" hidden></p><p class="sub nt" style="margin-top:4px;white-space:pre-line" hidden></p></div>`).join('')+(n<114?`<div class="sep" style="border:0"><button class="btn b" data-a="sourate" data-v="${n+1}">Sourate suivante : ${esc(S[n+1][2])}</button></div>`:'');
@@ -238,10 +292,10 @@ function carnet(){
  $('#saved').innerHTML=l.map(c=>carte(c,{fixe:1})).join('')||'<div class="sep"><p>Ton carnet est vide. Touche « Garder » sur une carte, ou écris ta première note.</p></div>'}
 
 /* ---------- Claude ---------- */
-function chargeGen(){for(const [k,d] of Object.entries(docs))if(k.startsWith('g-')&&Array.isArray(d.l))d.l.forEach((x,i)=>x&&CATS[x.c]&&typeof x.x==='string'&&ajoute({id:`${k}-${i}`,cat:x.c,t:String(x.t||''),x:x.x,ia:1,th:d.q||''}))}
+function chargeGen(){for(const [k,d] of Object.entries(docs))if(k.startsWith('s-')&&d.c&&CATS[d.c.cat]&&typeof d.c.x==='string'&&/^https:\/\//.test(d.c.url))ajoute({...d.c,n:undefined});
+ for(const [k,d] of Object.entries(docs))if(k.startsWith('g-')&&Array.isArray(d.l))d.l.forEach((x,i)=>x&&CATS[x.c]&&typeof x.x==='string'&&ajoute({id:`${k}-${i}`,cat:x.c,t:String(x.t||''),x:x.x,ia:1,th:d.q||''}))}
 let occupe=false;
 /* Hors de Claude, aucun compte n'est relié : on ouvre claude.ai avec la question prête, et on recolle la réponse ici. */
-const relais=!window.claude?.use;
 const lienClaude=t=>'https://claude.ai/new?q='+encodeURIComponent(t);
 const question=c=>`Je veux en savoir plus sur cette carte.\nTitre : ${c.t}\nTexte : ${c.x}\nExplique en français, simplement, le contexte, le pourquoi et une chose étonnante. Vérifie avec des sources et corrige la carte si elle est inexacte. S'il s'agit d'islam : présente les avis reconnus et leurs divergences sans trancher.`;
 function copieInvite(t){navigator.clipboard?.writeText(t).then(()=>toast("Question copiée. Si Claude s'ouvre vide, colle-la."),()=>{})}
@@ -252,7 +306,7 @@ function versFil(neuves){
  neuves.forEach(c=>$(`#fil [data-id="${c.id}"]`)?.remove());
  $('#fil').insertAdjacentHTML('afterbegin',neuves.map(c=>carte(c)).join(''));$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});
  setTimeout(()=>{$('#fil').scrollIntoView();scrollBy(0,-60)},60);toast(`${neuves.length} nouvelle${neuves.length>1?'s':''} carte${neuves.length>1?'s':''} dans ton fil`)}
-const catsIA=()=>Object.keys(CATS).filter(c=>!['coran','hadith','noms','sourates','quiz','note','fiqh'].includes(c));
+const catsIA=()=>Object.keys(CATS).filter(c=>!['coran','hadith','noms','sourates','quiz','note','fiqh','wiki'].includes(c));
 function invite(q,nbc,cats,max){
  const deja=mele(cartes.filter(c=>c.t&&cats.includes(c.cat)),Math.random).sort((a,b)=>(b.ia||0)-(a.ia||0)).slice(0,max).map(c=>c.t).join(' ; ');
  return `Écris ${nbc} cartes de culture générale en français pour un fil de lecture personnel. ${q?`Sujet demandé par le lecteur : ${JSON.stringify(q)}.`:'Sujets très variés et surprenants, dans des catégories différentes.'}
@@ -297,7 +351,7 @@ const A={
  onglet(b){onglet=b.dataset.v;montreOnglets();nouveauFil();scrollTo(0,0)},
  refait(){noteVus();nouveauFil();scrollTo(0,0)},
  encore(b){genere('',10,b)},
- save(b,c){const k='s-'+c.id;if(docs[k])ote(k);else met(k,{d:Date.now()});const g=garde(c.id);
+ save(b,c){const k='s-'+c.id;if(docs[k])ote(k);else met(k,c.web?{d:Date.now(),c:{id:c.id,cat:c.cat,t:c.t||'',x:c.x,ref:c.ref||'',grade:c.grade||'',expl:c.expl||'',url:c.url,web:1,...(c.pid?{pid:c.pid}:{})}}:{d:Date.now()});const g=garde(c.id);
   for(const x of $$(`[data-id="${CSS.escape(c.id)}"] [data-a=save]`)){x.classList.toggle('on',g);x.setAttribute('aria-pressed',g);x.querySelector('span').textContent=g?'Gardé':'Garder'}},
  async copy(b,c,p){const x=c||{x:p.querySelector('.tx').textContent};const t=[x.ar||x.nom,x.t,x.x,[x.cat&&CATS[x.cat][0],x.ref].filter(Boolean).join(', ')].filter(Boolean).join('\n\n');
   try{await navigator.clipboard.writeText(t);toast('Copié')}catch{toast('La copie est bloquée ici. Sélectionne le texte à la main.')}},
@@ -305,6 +359,9 @@ const A={
  long(b,c,p){p.querySelector('.ar').classList.remove('court');b.remove()},
  rep(b,c,p){for(const x of p.querySelectorAll('.rep button')){x.disabled=true;if(x.dataset.v===c.ok)x.classList.add('ok');else if(x===b)x.classList.add('ko')}const t=p.querySelector('.tx');t.textContent=(b.dataset.v===c.ok?'Bien joué. ':'Raté. ')+c.x;t.hidden=false},
  creuse(b,c,p){creuse(c,p,b)},
+ savoir(b,c,p){savoir(c,p,b)},
+ expl(b,c,p){const d=ouvrePlus(p,b);if(d)d.textContent=c.expl+'\n\nSource : HadeethEnc.com'},
+ wikiq(b){sujetWiki($('#q').value.trim(),b)},
  creuseLien(b,c){copieInvite(question(c))},
  plusCartes(){sujet='';$('#q').value='';location.hash='explorer';setTimeout(()=>{$('#relBloc').scrollIntoView({block:'center'});$('#relQ').focus()},80)},
  delnote(b,c,p){const k=p.dataset.id,d=docs[k];ote(k);carnet();toast('Note supprimée',()=>{met(k,d);carnet()})},
@@ -334,8 +391,16 @@ let vise=-1;document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.t
  if(e.key==='j'||e.key==='k'){vise=Math.max(0,Math.min(l.length-1,vise+(e.key==='j'?1:-1)));l.forEach((x,i)=>x.classList.toggle('vise',i===vise));l[vise]?.scrollIntoView({block:'center'})}
  if(e.key==='s')l[vise]?.querySelector('[data-a=save]')?.click()});
 $('#relBloc').hidden=!relais;
+async function sujetWiki(q,b){
+ if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='Recherche…';
+ try{const l=(q?await wikiCherche(q,20):await wikiHasard(12)).filter(c=>!vus()[c.id]).slice(0,10);
+  if(!l.length)toast(q?'Rien de neuf sur ce sujet. Essaie un autre mot.':'Rien trouvé. Réessaie.');
+  else{l.forEach(ajoute);$('#q').value='';$('#relQ').value='';majLien();versFil(l.map(c=>parId.get(c.id)))}
+ }catch{toast('Wikipédia ne répond pas. Vérifie ta connexion.')}
+ b.disabled=false;b.textContent=t}
+$('#wikForm').addEventListener('submit',e=>{e.preventDefault();sujetWiki($('#relQ').value.trim(),$('#wikB'))});
 const majLien=()=>{$('#relLien').href=lienClaude(invite($('#relQ').value.trim(),10,catsIA(),50))};
-$('#relQ').addEventListener('input',majLien);$('#relQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#relLien').click()}});
+$('#relQ').addEventListener('input',majLien);
 $('#relLien').addEventListener('click',()=>{majLien();copieInvite(invite($('#relQ').value.trim(),10,catsIA(),50));$('#relSuite').hidden=false});
 $('#relForm').addEventListener('submit',e=>{e.preventDefault();const l=lisReponse($('#relR').value),E=$('#relErr');E.hidden=!!l.length;if(!l.length)return;
  const id='g-'+Date.now();met(id,{d:Date.now(),q:$('#relQ').value.trim(),l});chargeGen();$('#relR').value='';$('#relQ').value='';$('#relSuite').hidden=true;majLien();versFil(l.map((_,i)=>parId.get(id+'-'+i)))});
