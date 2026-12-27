@@ -94,7 +94,7 @@ main{border-inline:1px solid var(--line);min-height:100vh}
   <div id="decouvre">
     <h2>Sujets</h2><div class="puces" id="sujets"></div>
     <div id="genBloc" hidden><h2>Un sujet qui n'est pas là ?</h2><p class="sub" style="margin-bottom:12px">Claude écrit 8 cartes dessus et les ajoute à ton fil. Compte sur ton forfait Claude.</p><form class="ligne" id="genForm"><input class="champ" id="genQ" maxlength="120" placeholder="Les samouraïs, la mémoire, l'Andalousie…" aria-label="Sujet"><button class="btn" id="genB">Écrire les cartes</button></form></div>
-    <h2>Lire le Coran</h2><p class="sub">Les 114 sourates en arabe.</p><div class="sou" id="sourates"></div>
+    <h2>Lire le Coran</h2><p class="sub">Les 114 sourates en arabe et en français.</p><div class="sou" id="sourates"></div>
   </div>
   <div id="res" class="liste" hidden></div>
 </div></section>
@@ -121,12 +121,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ac);background:none}
   <h2>Taille du texte</h2><input type="range" id="pFs" min="15" max="22" step="1" aria-label="Taille du texte">
   <h2>Espacement</h2><div class="puces" data-p="dense"></div>
   <h2>Rappel de pause</h2><div class="puces" data-p="pause"></div>
-  <h2>Cartes écrites automatiquement</h2><p class="sub" style="margin-bottom:12px">Quand il te reste moins de 40 cartes neuves, Claude en écrit d'autres pendant que tu défiles. Compte sur ton forfait Claude, jusqu'au maximum choisi.</p><div class="puces" data-p="auto"></div>
+  <div id="autoBloc" hidden><h2>Cartes écrites automatiquement</h2><p class="sub" style="margin-bottom:12px">Quand il te reste moins de 40 cartes neuves, Claude en écrit d'autres pendant que tu défiles. Compte sur ton forfait Claude, jusqu'au maximum choisi.</p><div class="puces" data-p="auto"></div></div>
   <h2>Ce que tu veux voir</h2><p class="sub">Tout à gauche : jamais. Tout à droite : très souvent.</p><div class="mix" id="pMix"></div>
   <div class="bas"><div class="ligne"><button class="btn b" data-a="raz">Remettre le style de départ</button><button class="btn b" data-a="revoir">Oublier ce que j'ai déjà lu</button></div>
   <p class="sub">Arabe : texte Tanzil. Les traductions françaises des versets et des hadiths sont des rendus du sens écrits par Claude, comparés aux recueils. Pour étudier ou citer, ouvre le lien de source sous chaque carte. Les cartes de fiqh présentent des avis connus et ne remplacent pas un savant.</p>
   <p class="sub">La liste des 99 noms suit l'énumération la plus répandue, dont la chaîne de transmission est discutée par les savants.</p>
-  <claude-share></claude-share></div>
+</div>
 </div></section>
 
 <section id="v-sourate" hidden><div class="top" style="display:flex;gap:12px;align-items:center;padding:6px 14px"><button data-a="retour" aria-label="Retour" style="width:44px;height:44px;display:grid;place-items:center"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="sNom"></b><div class="sub" id="sInfo"></div></div></div><div class="vue" id="sTexte"></div></section>

@@ -68,7 +68,7 @@ async function envoie(){
  ecrit=false}
 async function relie(){
  const c=window.claude;if(!c?.use)return;
- c.use('sample').then(s=>{sample=s;$('#genBloc').hidden=!s;finDeFil();autoSuite()}).catch(()=>{});
+ c.use('sample').then(s=>{sample=s;$('#genBloc').hidden=$('#autoBloc').hidden=!s;finDeFil();autoSuite()}).catch(()=>{});
  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;
  const id=await u.id();if(!id)return;base='data/users/'+id;db=d;
  db.collection(base).onSnapshot(s=>{if(s.metadata?.fromCache)return;
@@ -201,15 +201,33 @@ function explorer(){
  $('#sourates').innerHTML=SOURATES.map(s=>`<button data-a="sourate" data-v="${s[0]}"><span class="sub">${s[0]}</span><span>${esc(s[2])}<small>${esc(s[3])}, ${s[5]} versets</small></span><span class="ar" lang="ar">${esc(s[1])}</span></button>`).join('')}
 
 /* ---------- Lecture d'une sourate ---------- */
-let coran=null,dOu='explorer',pos={};
+let coran=null,dOu='explorer',pos={},lecture=0;const frSour={};
+/* Traduction de Muhammad Hamidullah, lue telle quelle chez QuranEnc.com, sinon chez alquran.cloud. À afficher sans la modifier et en citant la source. */
+const appel=async u=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+async function hamidullah(n){
+ if(frSour[n])return frSour[n];let o;
+ try{const l=(await appel(`https://quranenc.com/api/v1/translation/sura/french_hameedullah/${n}`)).result;
+  o={src:'QuranEnc.com',url:`https://quranenc.com/fr/browse/french_hameedullah/${n}`,m:new Map(l.map(x=>[+x.aya,{t:x.translation,n:x.footnotes||''}]))}}catch{}
+ if(o?.m.size!==S[n][5]){const l=(await appel(`https://api.alquran.cloud/v1/surah/${n}/fr.hamidullah`)).data.ayahs;
+  o={src:'alquran.cloud',url:'https://alquran.cloud',m:new Map(l.map(x=>[x.numberInSurah,{t:x.text,n:''}]))}}
+ if(o.m.size!==S[n][5])throw 0;
+ return frSour[n]=o}
 async function sourate(n,v){
- const s=S[n];if(vueNow!=='sourate')dOu=vueNow;pos[vueNow]=scrollY;montreVue('sourate');
+ const s=S[n],moi=++lecture;if(vueNow!=='sourate'){pos[vueNow]=scrollY;dOu=vueNow}montreVue('sourate');
  $('#sNom').textContent=`${s[2]}, « ${s[3]} »`;$('#sInfo').textContent=`Sourate ${n}, ${s[5]} versets`;
  const T=$('#sTexte');T.innerHTML='<p class="sub">Ouverture du texte…</p>';scrollTo(0,0);
- try{coran??=await(await fetch('coran.json')).json()}catch{T.innerHTML=`<p>Le texte n'a pas pu se charger. <a href="https://quran.com/fr/${n}" target="_blank" rel="noopener">Lire sur quran.com</a></p>`;return}
- const fr=new Map(cartes.filter(c=>c.cat==='coran'&&c.s===n).map(c=>[c.v,c.x]));
- T.innerHTML=`<a class="lien" href="https://quran.com/fr/${n}" target="_blank" rel="noopener">Traduction complète et tafsir sur quran.com</a>`+coran.filter(x=>x[0]===n).map(x=>`<div id="a${x[1]}" style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="ar" lang="ar" style="font-size:calc(var(--fs) + 12px)">${esc(x[2])} <span style="color:var(--ac);font-size:.7em">﴿${x[1].toLocaleString('ar-EG')}﴾</span></div>${fr.has(x[1])?`<p style="font:400 var(--fs)/1.5 var(--lect);color:var(--sub);margin-top:6px">${esc(fr.get(x[1]))}</p>`:''}</div>`).join('')+(n<114?`<div class="sep" style="border:0"><button class="btn b" data-a="sourate" data-v="${n+1}">Sourate suivante : ${esc(S[n+1][2])}</button></div>`:'');
- if(v)document.getElementById('a'+v)?.scrollIntoView({block:'center'})}
+ const quran=`<a class="lien" style="display:inline" href="https://quran.com/fr/${n}" target="_blank" rel="noopener">quran.com</a>`;
+ const fr=hamidullah(n).catch(()=>null);
+ try{coran??=await(await fetch('coran.json')).json()}catch{if(moi===lecture)T.innerHTML=`<p>Le texte n'a pas pu se charger. Lire sur ${quran}</p>`;return}
+ if(moi!==lecture)return;
+ const st='font:400 calc(var(--fs) + 1px)/1.55 var(--lect);margin-top:6px';
+ T.innerHTML='<p class="sub" id="sCred">Chargement de la traduction…</p>'+coran.filter(x=>x[0]===n).map(x=>`<div id="a${x[1]}" style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="ar" lang="ar" style="font-size:calc(var(--fs) + 12px)">${esc(x[2])} <span style="color:var(--ac);font-size:.7em">﴿${x[1].toLocaleString('ar-EG')}﴾</span></div><p class="fr" style="${st}" hidden></p><p class="sub nt" style="margin-top:4px;white-space:pre-line" hidden></p></div>`).join('')+(n<114?`<div class="sep" style="border:0"><button class="btn b" data-a="sourate" data-v="${n+1}">Sourate suivante : ${esc(S[n+1][2])}</button></div>`:'');
+ const vise=()=>document.getElementById('a'+v)?.scrollIntoView({block:'center'});if(v)vise();const y=scrollY;
+ const o=await fr;if(moi!==lecture)return;
+ const miens=o?null:new Map(cartes.filter(c=>c.cat==='coran'&&c.s===n).map(c=>[c.v,{t:c.x,n:''}]));
+ for(const [a,x] of o?o.m:miens){const d=document.getElementById('a'+a);if(!d||!x.t)continue;const p=d.querySelector('.fr');p.textContent=x.t;p.hidden=false;if(x.n){const q=d.querySelector('.nt');q.textContent=x.n;q.hidden=false}}
+ $('#sCred').innerHTML=o?`Traduction du sens : Muhammad Hamidullah, <a class="lien" style="display:inline" href="${o.url}" target="_blank" rel="noopener">${o.src}</a>`:`La traduction complète n'a pas pu se charger ici. Elle est sur ${quran}. Seuls les versets du fil sont traduits ci-dessous.`;
+ if(v&&Math.abs(scrollY-y)<60)vise()}
 
 /* ---------- Carnet ---------- */
 function carnet(){
