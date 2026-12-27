@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Iqra</title>
+<meta name="claude:search" content="Iqra est un fil de lecture personnel en français, façon réseau social mais sans comptes ni notifications. On y fait défiler des versets du Coran avec l'arabe, des hadiths sourcés, un lexique de l'islam, de la philosophie, des livres, des quiz et des faits de culture générale. Thème noir sobre, personnalisable, avec recherche, carnet et lecture des sourates.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+@font-face{font-family:"Amiri Quran Local";src:url(amiri-quran.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#0b0b0d;--up:#141417;--line:#242428;--ink:#eeece8;--sub:#99979c;--ac:#dcb9a4;--on:#17100c;--fs:17px;--lect:"Newsreader",Georgia,serif;--r:18px;--pad:18px}
+:root[data-fond=noir]{--bg:#000;--up:#0f0f11;--line:#202023}
+:root[data-fond=nuit]{--bg:#0d1020;--up:#161a2e;--line:#252a42;--sub:#9a9db3}
+:root[data-fond=prune]{--bg:#150d17;--up:#201524;--line:#342538;--sub:#a899ab}
+:root[data-fond=papier]{color-scheme:light;--bg:#fbfaf8;--up:#f1efeb;--line:#dfdcd6;--ink:#19181a;--sub:#66636a}
+:root[data-police=moderne]{--lect:"Instrument Sans",system-ui,sans-serif}
+:root[data-dense=oui]{--pad:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit}h1,h2,h3,p{margin:0}h1,h2{font-weight:600;line-height:1.15;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}[hidden]{display:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ar{font-family:"Amiri Quran Local","Amiri Quran",serif;direction:rtl;text-align:right;line-height:2.15}
+.sub{color:var(--sub);font-size:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;background:var(--ac);color:var(--on);font-weight:600}
+.btn.b{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:220px minmax(0,600px) 300px;justify-content:center;max-width:1180px;margin:auto}
+nav{position:sticky;top:0;height:100vh;height:100dvh;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+nav .logo{display:flex;align-items:center;gap:10px;padding:0 12px 18px;font:500 27px/1 var(--lect)}nav .logo svg{width:32px;height:32px;color:var(--ac)}
+nav a{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px;border-radius:99px;text-decoration:none;font-size:17px;color:var(--sub)}
+nav a:hover{background:var(--up)}nav a[aria-current=page]{color:var(--ink);font-weight:600}nav a[aria-current=page] svg{color:var(--ac)}
+main{border-inline:1px solid var(--line);min-height:100vh}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(max-width:1080px){#app{grid-template-columns:220px minmax(0,600px)}aside{display:none}}
+@media(max-width:800px){#app{grid-template-columns:72px minmax(0,1fr)}nav{padding:16px 8px;align-items:center}nav span{display:none}nav a{width:48px;padding:0;justify-content:center}nav .logo{padding:4px 0 14px}main{border-right:0}}
+@media(max-width:560px){#app{display:block}main{border:0;padding-bottom:84px}nav{position:fixed;inset:auto 0 0;z-index:9;height:auto;flex-direction:row;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}nav .logo{display:none}}
+</style>
+<div id="app">
+<nav aria-label="Navigation">
+  <div class="logo"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="10" y="10" width="28" height="28"/><rect x="10" y="10" width="28" height="28" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="6"/></svg><span id="nomApp">Iqra</span></div>
+  <a href="#fil" aria-label="Fil"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Fil</span></a>
+  <a href="#explorer" aria-label="Explorer"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Explorer</span></a>
+  <a href="#carnet" aria-label="Carnet"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg><span>Carnet</span></a>
+  <a href="#style" aria-label="Personnaliser"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Personnaliser</span></a>
+</nav>
+<main>
+
+<style>
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}.tabs button{flex:1 0 auto;min-height:52px;padding:0 14px;color:var(--sub);font-weight:500;position:relative}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600}.tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 25% 0;height:3px;border-radius:3px;background:var(--ac)}
+#jour{position:relative;overflow:hidden;padding:44px 24px 26px;text-align:center;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ac) 9%,var(--bg))}
+#jour>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ac);opacity:.2;-webkit-mask:radial-gradient(ellipse at 50% 45%,transparent 32%,#000 88%);mask:radial-gradient(ellipse at 50% 45%,transparent 32%,#000 88%)}
+#jour>div{position:relative}#jour .ar{text-align:center;font-size:clamp(27px,6.4vw,38px);line-height:2}
+#jour .ar{margin-top:14px}#jour .fr{font:400 20px/1.45 var(--lect);max-width:30em;margin:14px auto 10px;text-wrap:balance}
+#jour .acts{justify-content:center;margin:8px 0 0}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;padding:var(--pad) 18px calc(var(--pad) - 8px);border-bottom:1px solid var(--line)}
+.post .av{width:44px;height:44px;position:relative;display:grid;place-items:center;color:var(--ac)}.post .av>svg:first-child{position:absolute;inset:0;width:44px;height:44px;fill:color-mix(in srgb,var(--ac) 14%,var(--bg))}.post .av .i{position:relative;width:20px;height:20px}
+.post .hd{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:baseline;font-size:15px;margin-bottom:3px}.post .hd b{font-weight:600}
+.post h3{font:500 calc(var(--fs) + 4px)/1.25 var(--lect);margin:2px 0 5px}
+.post .tx{font:400 calc(var(--fs) + 1px)/1.5 var(--lect);white-space:pre-line;overflow-wrap:anywhere}
+.post .ar{font-size:calc(var(--fs) + 9px);margin:2px 0 8px}.post .ar.court{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post .nom{text-align:center;font-size:52px;line-height:1.9;color:var(--ac)}
+.lien{color:var(--ac);font-size:14px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
+.acts{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:4px;color:var(--sub);font-size:14px}.acts button,.acts a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}.acts button:hover,.acts a:hover{color:var(--ink)}.acts .i{width:19px;height:19px}.acts .on{color:var(--ac)}.acts .on .i{fill:currentColor}
+.rep{display:grid;gap:8px;margin:10px 0 6px}.rep button{min-height:46px;padding:8px 16px;text-align:left;border-radius:calc(var(--r) * .7);box-shadow:inset 0 0 0 1px var(--line)}.rep button:hover:enabled{background:var(--up)}.rep .ok{background:var(--ac);color:var(--on);font-weight:600;box-shadow:none}.rep .ko{opacity:.55;text-decoration:line-through}
+.plus{margin:8px 0;padding:14px 16px;background:var(--up);border-radius:var(--r);white-space:pre-line;font-size:16px}.plus a{color:var(--ac);display:block;margin-top:6px;font-size:14px}
+.sep{padding:30px 24px;text-align:center;border-bottom:1px solid var(--line);display:grid;gap:12px;justify-items:center}.sep p{font:400 20px/1.4 var(--lect);max-width:26em}
+.post.vise{background:var(--up)}
+</style>
+<section id="v-fil">
+  <div class="top tabs" id="tabs"></div>
+  <div id="jour"></div>
+  <div id="fil"></div>
+  <div class="sep" id="bas"><span class="sub">Chargement de la suite…</span></div>
+</section>
+
+<style>
+.vue{padding:22px 18px}.vue h1{font:500 34px/1.1 var(--lect);margin-bottom:16px}.vue h2{font-size:19px;margin:30px 0 12px}
+.champ{width:100%;min-height:50px;padding:12px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--up);font-size:16px}.champ::placeholder{color:var(--sub)}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.puces button{min-height:44px;padding:0 15px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);display:inline-flex;align-items:center;gap:8px;font-size:15px}.puces button[aria-pressed=true]{background:var(--ac);color:var(--on);box-shadow:none}.puces .i{width:18px;height:18px}
+.ligne{display:flex;gap:10px;flex-wrap:wrap}.ligne .champ{flex:1 1 220px;width:auto}
+.liste{margin:0 -18px}#res{border-top:1px solid var(--line);margin-top:18px}
+.sou{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.sou button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.sou .ar{font-size:20px;line-height:1.7}.sou small{display:block;color:var(--sub);font-size:13px}
+</style>
+<section id="v-explorer" hidden><div class="vue">
+  <h1>Explorer</h1>
+  <input class="champ" id="q" type="search" placeholder="Patience, étoiles, Ghazali, Python…" aria-label="Rechercher" autocomplete="off">
+  <div id="decouvre">
+    <h2>Sujets</h2><div class="puces" id="sujets"></div>
+    <div id="genBloc" hidden><h2>Un sujet qui n'est pas là ?</h2><p class="sub" style="margin-bottom:12px">Claude écrit 8 cartes dessus et les ajoute à ton fil. Compte sur ton forfait Claude.</p><form class="ligne" id="genForm"><input class="champ" id="genQ" maxlength="120" placeholder="Les samouraïs, la mémoire, l'Andalousie…" aria-label="Sujet"><button class="btn" id="genB">Écrire les cartes</button></form></div>
+    <h2>Lire le Coran</h2><p class="sub">Les 114 sourates en arabe.</p><div class="sou" id="sourates"></div>
+  </div>
+  <div id="res" class="liste" hidden></div>
+</div></section>
+
+<section id="v-carnet" hidden><div class="vue">
+  <h1>Carnet</h1>
+  <p class="sub" id="stats" style="margin-bottom:16px"></p>
+  <form id="noteForm"><textarea class="champ" id="note" rows="3" maxlength="2000" placeholder="Une idée, une leçon, une phrase à garder…" aria-label="Nouvelle note"></textarea><div class="ligne" style="justify-content:flex-end;margin-top:8px"><button class="btn">Publier pour moi</button></div></form>
+  <div id="saved" class="liste" style="margin-top:18px;border-top:1px solid var(--line)"></div>
+</div></section>
+
+<style>
+.coul{display:flex;flex-wrap:wrap;gap:10px}.coul button,.coul label{width:44px;height:44px;border-radius:50%;background:var(--c);cursor:pointer;display:grid;place-items:center;overflow:hidden}.coul button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}.coul input{opacity:0;width:100%;height:100%;cursor:pointer}
+.mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 24px}.mix div{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:12px;min-height:48px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ac);background:none}
+.bas{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px}
+</style>
+<section id="v-style" hidden><div class="vue">
+  <h1>Personnaliser</h1>
+  <h2 style="margin-top:0">Nom de l'appli</h2><input class="champ" id="pNom" maxlength="24" aria-label="Nom de l'appli">
+  <h2>Couleur</h2><div class="coul" id="pAc"></div>
+  <h2>Fond</h2><div class="puces" data-p="fond"></div>
+  <h2>Police de lecture</h2><div class="puces" data-p="police"></div>
+  <h2>Taille du texte</h2><input type="range" id="pFs" min="15" max="22" step="1" aria-label="Taille du texte">
+  <h2>Espacement</h2><div class="puces" data-p="dense"></div>
+  <h2>Rappel de pause</h2><div class="puces" data-p="pause"></div>
+  <h2>Cartes écrites automatiquement</h2><p class="sub" style="margin-bottom:12px">Quand il te reste moins de 40 cartes neuves, Claude en écrit d'autres pendant que tu défiles. Compte sur ton forfait Claude, jusqu'au maximum choisi.</p><div class="puces" data-p="auto"></div>
+  <h2>Ce que tu veux voir</h2><p class="sub">Tout à gauche : jamais. Tout à droite : très souvent.</p><div class="mix" id="pMix"></div>
+  <div class="bas"><div class="ligne"><button class="btn b" data-a="raz">Remettre le style de départ</button><button class="btn b" data-a="revoir">Oublier ce que j'ai déjà lu</button></div>
+  <p class="sub">Arabe : texte Tanzil. Les traductions françaises des versets et des hadiths sont des rendus du sens écrits par Claude, comparés aux recueils. Pour étudier ou citer, ouvre le lien de source sous chaque carte. Les cartes de fiqh présentent des avis connus et ne remplacent pas un savant.</p>
+  <p class="sub">La liste des 99 noms suit l'énumération la plus répandue, dont la chaîne de transmission est discutée par les savants.</p>
+  <claude-share></claude-share></div>
+</div></section>
+
+<section id="v-sourate" hidden><div class="top" style="display:flex;gap:12px;align-items:center;padding:6px 14px"><button data-a="retour" aria-label="Retour" style="width:44px;height:44px;display:grid;place-items:center"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="sNom"></b><div class="sub" id="sInfo"></div></div></div><div class="vue" id="sTexte"></div></section>
+</main>
+
+<style>
+aside{position:sticky;top:0;height:100vh;padding:20px 0 20px 26px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+aside div{background:var(--up);border-radius:var(--r);padding:16px 18px}aside h2{font-size:15px;margin-bottom:8px;color:var(--ac)}aside p{font:400 17px/1.45 var(--lect)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 20px;min-height:44px;display:flex;align-items:center;gap:16px;z-index:20;max-width:92vw;font-size:15px}#toast button{font-weight:600;text-decoration:underline;min-height:40px}
+</style>
+<aside id="cote"></aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="contenu.js"></script>
+<script src="contenu2.js"></script>
+<script src="versets-ar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
