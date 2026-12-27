@@ -112,7 +112,7 @@ function carte(c,opt={}){
  if(c.cat==='quiz'){const r=graine(c.id+jourN()),rep=mele([c.ok,...(c.faux||mele(c.pool,r).slice(0,3))],r);
   corps=`<h3>${esc(c.t)}</h3><div class="rep">${rep.map(x=>`<button data-a="rep" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="tx" hidden>${esc(c.x)}</p>`}
  else corps=(c.nom?`<div class="ar nom" lang="ar">${esc(c.nom)}</div>`:'')+(c.ar?`<div class="ar${long?' court':''}" lang="ar">${esc(c.ar)}</div>${long?'<button class="lien" data-a="long">Voir tout le verset en arabe</button>':''}`:'')+(c.t?`<h3>${esc(c.t)}</h3>`:'')+`<p class="tx">${esc(c.x)}</p>`;
- const g=garde(c.id),info=[c.ref,c.who&&'rapporté par '+c.who,c.ia&&'écrit par Claude, à vérifier',c.date].filter(Boolean).join(' · ');
+ const g=garde(c.id),info=[c.ref,c.who&&'rapporté par '+c.who,c.ia&&(relais?'écrit par une IA, à vérifier':'écrit par Claude, à vérifier'),c.date].filter(Boolean).join(' · ');
  const b=[];
  if(c.cat==='note')b.push(`<button data-a="delnote">${IC.del}Supprimer</button>`);
  else b.push(`<button data-a="save" class="${g?'on':''}" aria-pressed="${g}">${IC.save}<span>${g?'Gardé':'Garder'}</span></button>`);
@@ -120,6 +120,7 @@ function carte(c,opt={}){
  if(c.url)b.push(`<a href="${esc(c.url)}" target="_blank" rel="noopener">${IC.src}Source</a>`);
  if(c.s)b.push(`<button data-a="sourate" data-v="${c.s}" data-w="${c.v||''}">${IC.read}Lire</button>`);
  if(sample&&!['coran','hadith','noms','sourates','quiz','note'].includes(c.cat))b.push(`<button data-a="creuse">${IC.plus}Creuser</button>`);
+ if(relais&&!['coran','hadith','noms','sourates','quiz','note'].includes(c.cat))b.push(`<a data-a="creuseLien" href="${esc(lienClaude(question(c)))}" target="_blank" rel="noopener">${IC.plus}Creuser avec Claude</a>`);
  if(c.cat!=='note'&&!opt.fixe)b.push(`<button data-a="hide" aria-label="Ne plus voir" title="Ne plus voir">${IC.hide}</button>`);
  return `<article class="post" data-id="${esc(c.id)}"><div class="av">${ETOILE}${ico(CATS[c.cat][2])}</div><div><div class="hd"><b>${CATS[c.cat][0]}</b><span class="sub">${esc(info)}</span></div>${corps}<div class="acts">${b.join('')}</div></div></article>`}
 
@@ -143,7 +144,7 @@ function suivante(){
 function verse(){
  if(fini)return;let h='';
  for(let i=0;i<12;i++){const s=suivante();if(!s){fini=true;break}
-  if(s.vieux&&!file.dit){file.dit=1;h+=`<div class="sep"><p>Tu as vu toutes les cartes neuves de ce fil. La suite reprend les plus anciennes.</p>${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':''}</div>`}
+  if(s.vieux&&!file.dit){file.dit=1;h+=`<div class="sep"><p>Tu as vu toutes les cartes neuves de ce fil. La suite reprend les plus anciennes.</p>${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':relais?'<button class="btn" data-a="plusCartes">Avoir de nouvelles cartes</button>':''}</div>`}
   h+=carte(s.c);nb++;
   if(prefs().pause==='oui'&&nb%40===0)h+=`<div class="sep"><p>40 cartes de plus dans la tête. Un verre d'eau, et tu reprends ?</p></div>`}
  $('#fil').insertAdjacentHTML('beforeend',h);$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});finDeFil();autoSuite()}
@@ -164,7 +165,7 @@ async function autoSuite(){
  }catch(e){autoStop=true}
  occupe=false;finDeFil();
  if(!autoStop&&vueNow==='fil'&&$('#bas').getBoundingClientRect().top<innerHeight+1200)verse()}
-function finDeFil(){$('#bas').innerHTML=fini&&occupe?'<span class="sub">Claude écrit la suite…</span>':fini?`<p>C'est tout pour ce fil.${sample&&autoMax()&&autoFait()+LOT>autoMax()?' Les cartes automatiques du jour sont déjà écrites, la suite arrive demain.':''}</p><div class="ligne" style="justify-content:center">${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':''}<button class="btn b" data-a="refait">Remonter et remélanger</button></div>`:'<span class="sub">Chargement de la suite…</span>'}
+function finDeFil(){$('#bas').innerHTML=fini&&occupe?'<span class="sub">Claude écrit la suite…</span>':fini?`<p>C'est tout pour ce fil.${sample&&autoMax()&&autoFait()+LOT>autoMax()?' Les cartes automatiques du jour sont déjà écrites, la suite arrive demain.':''}</p><div class="ligne" style="justify-content:center">${sample?'<button class="btn" data-a="encore">Écrire 10 cartes nouvelles</button>':relais?'<button class="btn" data-a="plusCartes">Avoir de nouvelles cartes</button>':''}<button class="btn b" data-a="refait">Remonter et remélanger</button></div>`:'<span class="sub">Chargement de la suite…</span>'}
 function nouveauFil(){$('#fil').innerHTML='';nb=0;prepare();verse()}
 /* une carte est « lue » après une seconde à l'écran */
 const minut=new Map();let tVus;const lus={};
@@ -218,7 +219,7 @@ async function sourate(n,v){
  const T=$('#sTexte');T.innerHTML='<p class="sub">Ouverture du texte…</p>';scrollTo(0,0);
  const quran=`<a class="lien" style="display:inline" href="https://quran.com/fr/${n}" target="_blank" rel="noopener">quran.com</a>`;
  const fr=hamidullah(n).catch(()=>null);
- try{coran??=await(await fetch('coran.json')).json()}catch{if(moi===lecture)T.innerHTML=`<p>Le texte n'a pas pu se charger. Lire sur ${quran}</p>`;return}
+ try{coran??=await(await fetch('coran.json?v=3')).json()}catch{if(moi===lecture)T.innerHTML=`<p>Le texte n'a pas pu se charger. Lire sur ${quran}</p>`;return}
  if(moi!==lecture)return;
  const st='font:400 calc(var(--fs) + 1px)/1.55 var(--lect);margin-top:6px';
  T.innerHTML='<p class="sub" id="sCred">Chargement de la traduction…</p>'+coran.filter(x=>x[0]===n).map(x=>`<div id="a${x[1]}" style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="ar" lang="ar" style="font-size:calc(var(--fs) + 12px)">${esc(x[2])} <span style="color:var(--ac);font-size:.7em">﴿${x[1].toLocaleString('ar-EG')}﴾</span></div><p class="fr" style="${st}" hidden></p><p class="sub nt" style="margin-top:4px;white-space:pre-line" hidden></p></div>`).join('')+(n<114?`<div class="sep" style="border:0"><button class="btn b" data-a="sourate" data-v="${n+1}">Sourate suivante : ${esc(S[n+1][2])}</button></div>`:'');
@@ -239,16 +240,31 @@ function carnet(){
 /* ---------- Claude ---------- */
 function chargeGen(){for(const [k,d] of Object.entries(docs))if(k.startsWith('g-')&&Array.isArray(d.l))d.l.forEach((x,i)=>x&&CATS[x.c]&&typeof x.x==='string'&&ajoute({id:`${k}-${i}`,cat:x.c,t:String(x.t||''),x:x.x,ia:1,th:d.q||''}))}
 let occupe=false;
+/* Hors de Claude, aucun compte n'est relié : on ouvre claude.ai avec la question prête, et on recolle la réponse ici. */
+const relais=!window.claude?.use;
+const lienClaude=t=>'https://claude.ai/new?q='+encodeURIComponent(t);
+const question=c=>`Je veux en savoir plus sur cette carte.\nTitre : ${c.t}\nTexte : ${c.x}\nExplique en français, simplement, le contexte, le pourquoi et une chose étonnante. Vérifie avec des sources et corrige la carte si elle est inexacte. S'il s'agit d'islam : présente les avis reconnus et leurs divergences sans trancher.`;
+function copieInvite(t){navigator.clipboard?.writeText(t).then(()=>toast("Question copiée. Si Claude s'ouvre vide, colle-la."),()=>{})}
+function lisReponse(t){const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<a)return[];const z=t.slice(a,b+1);for(const y of[z,z.replace(/[\u201c\u201d]/g,'"')])try{return trie(JSON.parse(y),catsIA())}catch{}return[]}
+function versFil(neuves){
+ onglet='tout';montreOnglets();if(location.hash!=='#fil')location.hash='fil';montreVue('fil');nouveauFil();
+ for(const c of neuves)if(file.neuf[c.cat])file.neuf[c.cat]=file.neuf[c.cat].filter(x=>x!==c);
+ neuves.forEach(c=>$(`#fil [data-id="${c.id}"]`)?.remove());
+ $('#fil').insertAdjacentHTML('afterbegin',neuves.map(c=>carte(c)).join(''));$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});
+ setTimeout(()=>{$('#fil').scrollIntoView();scrollBy(0,-60)},60);toast(`${neuves.length} nouvelle${neuves.length>1?'s':''} carte${neuves.length>1?'s':''} dans ton fil`)}
 const catsIA=()=>Object.keys(CATS).filter(c=>!['coran','hadith','noms','sourates','quiz','note','fiqh'].includes(c));
-async function ecris(q,nbc,cats){
- const deja=mele(cartes.filter(c=>c.t&&cats.includes(c.cat)),Math.random).sort((a,b)=>(b.ia||0)-(a.ia||0)).slice(0,250).map(c=>c.t).join(' ; ');
-  const r=await sample.json(`Écris ${nbc} cartes de culture générale en français pour un fil de lecture personnel. ${q?`Sujet demandé par le lecteur : ${JSON.stringify(q)}.`:'Sujets très variés et surprenants, dans des catégories différentes.'}
+function invite(q,nbc,cats,max){
+ const deja=mele(cartes.filter(c=>c.t&&cats.includes(c.cat)),Math.random).sort((a,b)=>(b.ia||0)-(a.ia||0)).slice(0,max).map(c=>c.t).join(' ; ');
+ return `Écris ${nbc} cartes de culture générale en français pour un fil de lecture personnel. ${q?`Sujet demandé par le lecteur : ${JSON.stringify(q)}.`:'Sujets très variés et surprenants, dans des catégories différentes.'}
 Règles : uniquement des faits établis dont tu es sûr ; si un fait est débattu, dis-le ; pas de chiffre incertain, pas d'actualité. Deux ou trois phrases simples et vivantes, qui apprennent vraiment quelque chose. Titre court. Pas de tiret long, pas d'émoji.
 Religion : ne cite et ne paraphrase aucun verset ni hadith, ne donne aucun avis juridique. Tu peux parler d'histoire, de vocabulaire et de savants.
 Ne reprends pas ces cartes existantes : ${deja}.
 Catégories possibles pour "c" : ${cats.map(c=>c+' ('+CATS[c][0]+')').join(', ')}.
-Réponds seulement avec un tableau JSON : [{"c":"categorie","t":"titre","x":"texte"}]`,{cache:false});
-  const l=(Array.isArray(r)?r:[]).filter(x=>x&&cats.includes(x.c)&&typeof x.t==='string'&&typeof x.x==='string'&&x.x.length>20).map(x=>({c:x.c,t:x.t.slice(0,140),x:x.x.slice(0,900)}));
+Réponds seulement avec un tableau JSON : [{"c":"categorie","t":"titre","x":"texte"}]`}
+const trie=(r,cats)=>(Array.isArray(r)?r:[]).filter(x=>x&&cats.includes(x.c)&&typeof x.t==='string'&&typeof x.x==='string'&&x.x.length>20).slice(0,40).map(x=>({c:x.c,t:x.t.slice(0,140),x:x.x.slice(0,900)}));
+async function ecris(q,nbc,cats){
+ const r=await sample.json(invite(q,nbc,cats,250),{cache:false});
+ const l=trie(r,cats);
   if(!l.length)throw{code:'vide'};
   const id='g-'+Date.now();met(id,{d:Date.now(),q:q||'',l});chargeGen();
   return l.map((_,i)=>parId.get(id+'-'+i));
@@ -257,11 +273,7 @@ async function genere(q,nbc,bouton){
  if(!sample||occupe)return;occupe=true;const txt=bouton?.textContent;if(bouton){bouton.disabled=true;bouton.textContent='Claude écrit…'}
  try{
   const neuves=await ecris(q,nbc,catsIA());
-  onglet='tout';montreOnglets();if(location.hash!=='#fil')location.hash='fil';montreVue('fil');nouveauFil();
-  for(const c of neuves)if(file.neuf[c.cat])file.neuf[c.cat]=file.neuf[c.cat].filter(x=>x!==c);
-  neuves.forEach(c=>$(`#fil [data-id="${c.id}"]`)?.remove());
-  $('#fil').insertAdjacentHTML('afterbegin',neuves.map(c=>carte(c)).join(''));$$('#fil .post:not([data-o])').forEach(e=>{e.dataset.o=1;oeil.observe(e)});
-  $('#fil').scrollIntoView();scrollBy(0,-60);toast(`${neuves.length} nouvelles cartes dans ton fil`);
+  versFil(neuves);
  }catch(e){toast(e?.code==='rate_limited'?'Limite atteinte pour le moment. Réessaie plus tard.':e?.code==='not_granted'?"Claude n'a pas l'autorisation d'écrire ici.":"Claude n'a pas réussi à écrire les cartes. Réessaie.")}
  occupe=false;if(bouton?.isConnected){bouton.disabled=false;bouton.textContent=txt}}
 async function creuse(c,post,b){
@@ -293,6 +305,8 @@ const A={
  long(b,c,p){p.querySelector('.ar').classList.remove('court');b.remove()},
  rep(b,c,p){for(const x of p.querySelectorAll('.rep button')){x.disabled=true;if(x.dataset.v===c.ok)x.classList.add('ok');else if(x===b)x.classList.add('ko')}const t=p.querySelector('.tx');t.textContent=(b.dataset.v===c.ok?'Bien joué. ':'Raté. ')+c.x;t.hidden=false},
  creuse(b,c,p){creuse(c,p,b)},
+ creuseLien(b,c){copieInvite(question(c))},
+ plusCartes(){sujet='';$('#q').value='';location.hash='explorer';setTimeout(()=>{$('#relBloc').scrollIntoView({block:'center'});$('#relQ').focus()},80)},
  delnote(b,c,p){const k=p.dataset.id,d=docs[k];ote(k);carnet();toast('Note supprimée',()=>{met(k,d);carnet()})},
  sourate(b){sourate(+b.dataset.v,+b.dataset.w)},
  retour(){const v=dOu;montreVue(v);scrollTo(0,pos[v]||0)},
@@ -319,8 +333,14 @@ let vise=-1;document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.t
  if(vueNow!=='fil')return;const l=$$('#fil .post:not([hidden])');
  if(e.key==='j'||e.key==='k'){vise=Math.max(0,Math.min(l.length-1,vise+(e.key==='j'?1:-1)));l.forEach((x,i)=>x.classList.toggle('vise',i===vise));l[vise]?.scrollIntoView({block:'center'})}
  if(e.key==='s')l[vise]?.querySelector('[data-a=save]')?.click()});
+$('#relBloc').hidden=!relais;
+const majLien=()=>{$('#relLien').href=lienClaude(invite($('#relQ').value.trim(),10,catsIA(),50))};
+$('#relQ').addEventListener('input',majLien);$('#relQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#relLien').click()}});
+$('#relLien').addEventListener('click',()=>{majLien();copieInvite(invite($('#relQ').value.trim(),10,catsIA(),50));$('#relSuite').hidden=false});
+$('#relForm').addEventListener('submit',e=>{e.preventDefault();const l=lisReponse($('#relR').value),E=$('#relErr');E.hidden=!!l.length;if(!l.length)return;
+ const id='g-'+Date.now();met(id,{d:Date.now(),q:$('#relQ').value.trim(),l});chargeGen();$('#relR').value='';$('#relQ').value='';$('#relSuite').hidden=true;majLien();versFil(l.map((_,i)=>parId.get(id+'-'+i)))});
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&leJour!==jourN()){hero();if(vueNow==='fil'){nouveauFil();scrollTo(0,0)}else file=null}});
 
-chargeGen();appliquePrefs();montreOnglets();hero();explorer();route();sent.observe($('#bas'));relie().catch(()=>{});
+chargeGen();appliquePrefs();montreOnglets();hero();explorer();if(relais)majLien();route();sent.observe($('#bas'));relie().catch(()=>{});
 }
